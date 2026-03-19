@@ -2,6 +2,9 @@ import os, time, logging
 from dataclasses import dataclass
 from typing import Optional
 import requests
+from dotenv import load_dotenv
+
+load_dotenv()
 
 logger = logging.getLogger(__name__)
 
@@ -83,7 +86,7 @@ class LLMRouter:
             if (
                 not provider.headers.get("Authorization", "")
                 .strip()
-                .endswith("Bearer ")
+                .startswith("Bearer ")
             ):
                 continue
             if self._is_rate_limited(provider):
@@ -107,7 +110,7 @@ class LLMRouter:
         status = {}
         for p in self.providers:
             has_key = bool(
-                p.headers.get("Authorization", "").strip().endswith("Bearer ")
+                p.headers.get("Authorization", "").strip().startswith("Bearer ")
             )
             status[p.name] = {
                 "configured": has_key,
